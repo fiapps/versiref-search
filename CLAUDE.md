@@ -106,9 +106,10 @@ The system uses SQLite databases (one per index, built from one or more source d
    - From `<!-- scope: ... -->` markers, or from headings when `commentary_headings` is set
 
 6. **metadata**: Key-value pairs (title, lang, author, etc.)
-   - `format`, `schema_version`, and `versification_scheme` are written by the indexer and cannot be set from a metadata file
+   - `format`, `schema_version`, `versification_scheme`, `versification_key_revision`, and `versiref_version` are written by the indexer and cannot be set from a metadata file
+   - A database whose `versification_key_revision` differs from the installed versification's `key_revision` is refused, so a versiref change to verse keys needs no schema bump; `versiref_version` is only reported in that refusal (and is absent, with the revision read as 1, in a 3.0 database)
 
-The schema version (`SCHEMA_VERSION` in `database.py`, currently 3.0) is independent of the package version.
+The schema version (`SCHEMA_VERSION` in `database.py`, currently 3.1) is independent of the package version.
 A minor bump is additive; a major bump rejects older databases and requires re-indexing.
 
 ### Verse Encoding
@@ -152,7 +153,7 @@ This allows searching for "Isaiah 7:14" to match documents citing "Isaiah 7:7-16
 
 ## Key Dependencies
 
-- **versiref** (>=0.14.0): For parsing and manipulating Bible references
+- **versiref** (>=0.16.0): For parsing and manipulating Bible references
 - **click** (>=8.1.0): CLI framework
 - **mistune** (>=3.0.0): Markdown parsing
 - **pyyaml** (>=6.0.3): Metadata, config, and frontmatter

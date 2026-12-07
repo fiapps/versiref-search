@@ -4,6 +4,8 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from versiref import Versification
+
 from .models import RawMilestone
 
 # Identifies databases produced by this package, distinguishing them from
@@ -40,8 +42,18 @@ PRODUCT_NAME = "versiref-search"
 # chapters of Esther became inserted verses of EST, moving every later book down
 # one number) and the position of Addition A to Esther in lxx and cei. 2.x
 # databases do not record which versiref built them, so all are rejected.
-SCHEMA_VERSION = "3.0"
+#
+# Version 3.1 adds two metadata keys. "versification_key_revision" records the
+# versification's key_revision (versiref 0.16.0), and a database is refused
+# when it differs from the installed versification's, so a versiref release
+# that changes verse keys no longer needs a schema bump here. "versiref_version"
+# records which versiref built the index; it is never compared, but lets the
+# refusal name the release that can still read the database. A 3.0 database has
+# neither key and is read as revision 1: every bundled versification's key data
+# was the same from versiref 0.14.0 through 0.16.0, where revision 1 began.
+SCHEMA_VERSION = "3.1"
 REQUIRED_SCHEMA_VERSION = "3.0"
+KEY_REVISION_BEFORE_3_1 = 1
 
 # Milestone type marking the first block of a source document. Its value is
 # the document's file name. It cannot be written in a source document, where
@@ -300,6 +312,55 @@ class Database:
                 f"this code (requires {REQUIRED_SCHEMA_VERSION}); "
                 "re-index the source document"
             )
+
+        self._validate_key_revision()
+
+    def _validate_key_revision(self) -> None:
+        """Verify the stored verse keys mean what the installed versiref's do.
+
+        Raises:
+            IncompatibleDatabaseError: If the versification is missing or
+                unknown, or its key revision differs from the one the
+                database was built with.
+
+        """
+        scheme = self.get_metadata("versification_scheme")
+        if scheme is None:
+            raise IncompatibleDatabaseError(
+                f"{self.db_path}: missing versification_scheme metadata"
+            )
+        try:
+            installed = Versification.named(scheme).key_revision
+        except FileNotFoundError:
+            raise IncompatibleDatabaseError(
+                f"{self.db_path}: versification '{scheme}' is unknown to the "
+                "installed versiref; re-index the source document"
+            ) from None
+
+        stored = self.get_metadata("versification_key_revision")
+        try:
+            revision = KEY_REVISION_BEFORE_3_1 if stored is None else int(stored)
+        except ValueError:
+            raise IncompatibleDatabaseError(
+                f"{self.db_path}: unparseable versification_key_revision "
+                f"'{stored}'; re-index the source document"
+            ) from None
+        if revision == installed:
+            return
+
+        built_with = self.get_metadata("versiref_version")
+        built = f"versiref {built_with}" if built_with else "an older versiref"
+        message = (
+            f"{self.db_path}: built with {built}, whose {scheme} verse keys "
+            f"(revision {revision}) differ from the installed versiref's "
+            f"(revision {installed}); re-index the source document"
+        )
+        if built_with:
+            message += (
+                f", or run with versiref {built_with} "
+                f"(e.g. uvx --with versiref=={built_with} versiref-search ...)"
+            )
+        raise IncompatibleDatabaseError(message)
 
     def insert_content(self, block_text: str, heading_level: int | None = None) -> int:
         """Insert a content block.

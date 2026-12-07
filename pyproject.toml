@@ -24,7 +24,7 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICEN[CS]E*"]
 dependencies = [
-    "versiref>=0.14.0",
+    "versiref>=0.16.0",
     "click>=8.1.0",
     "mistune>=3.0.0",
     "pyyaml>=6.0.3",

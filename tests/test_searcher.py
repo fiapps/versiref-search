@@ -92,6 +92,14 @@ def test_search_rejects_unmarked_db(unmarked_db, ref_style):
         search_database(unmarked_db, ref_style, string_query="text")
 
 
+def test_string_search_rejects_other_key_revision(indexed_db, ref_style):
+    # String searches use no verse keys but refuse the database all the same.
+    with Database(indexed_db) as db:
+        db.set_metadata("versification_key_revision", "0")
+    with pytest.raises(IncompatibleDatabaseError, match="revision 0"):
+        search_database(indexed_db, ref_style, string_query="text")
+
+
 def test_toc_rejects_unmarked_db(unmarked_db):
     with pytest.raises(IncompatibleDatabaseError, match="format"):
         get_toc(unmarked_db)

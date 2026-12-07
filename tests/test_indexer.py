@@ -1,11 +1,12 @@
 """Tests for the indexer module."""
 
+import importlib.metadata
 import logging
 from pathlib import Path
 
 import pytest
 
-from versiref import RefStyle, standard_names
+from versiref import RefStyle, Versification, standard_names
 from versiref.search import (
     IncompatibleDatabaseError,
     find_unrecognized_abbreviations,
@@ -107,6 +108,10 @@ def test_metadata_stored(indexed_db):
     assert meta["author"] == "Test Author"
     assert meta["schema_version"] == SCHEMA_VERSION
     assert meta["format"] == "versiref-search"
+    assert meta["versification_key_revision"] == str(
+        Versification.named("eng").key_revision
+    )
+    assert meta["versiref_version"] == importlib.metadata.version("versiref")
 
 
 def test_stats_rejects_unmarked_db(tmp_path):
@@ -796,6 +801,8 @@ def test_reserved_metadata_keys_are_not_stored(tmp_path, minimal_md, ref_style, 
                 "format": "book",
                 "schema_version": "9.9",
                 "versification_scheme": "lxx",
+                "versification_key_revision": "99",
+                "versiref_version": "9.9.9",
             },
             ref_style=ref_style,
         )
@@ -804,6 +811,8 @@ def test_reserved_metadata_keys_are_not_stored(tmp_path, minimal_md, ref_style, 
     assert metadata["format"] == "versiref-search"
     assert metadata["schema_version"] == SCHEMA_VERSION
     assert metadata["versification_scheme"] == "eng"
+    assert metadata["versification_key_revision"] != "99"
+    assert metadata["versiref_version"] != "9.9.9"
 
 
 # --- Failed indexing leaves the database as it was ---

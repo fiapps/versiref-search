@@ -118,8 +118,12 @@ description: Verse-by-verse commentary on Romans; passages are numbered and cros
 ---
 ```
 
-All key-value pairs are stored in the database, except `format`, `schema_version`, and `versification_scheme`.
-The index uses those three keys for itself, so it reports them with a warning and does not store their values.
+All key-value pairs are stored in the database, except `format`, `schema_version`, `versification_scheme`, `versification_key_revision`, and `versiref_version`.
+The index uses those keys for itself, so it reports them with a warning and does not store their values.
+
+`versification_key_revision` and `versiref_version` record how the versification numbered verses when the index was built, and which release of versiref built it.
+If a later versiref numbers the versification's verses differently, every command refuses the database rather than give wrong results.
+The message names the versiref release that built it: re-index the source documents, or run that release instead (e.g., `uvx --with versiref==0.16.0 versiref-search ...`).
 List values are joined with " and " (e.g., multiple authors).
 
 ### Required Keys

@@ -1,5 +1,6 @@
 """Indexing module for versiref-search."""
 
+import importlib.metadata
 import logging
 import os
 import re
@@ -33,8 +34,17 @@ _NUMBERED_BOOK_RE = re.compile(r"(?:[1-4]|[IV]+)\s+(.+)")
 
 # Metadata keys the index writes for itself. A document's own metadata must not
 # overwrite them: "format" and "schema_version" are what identify the file as a
-# readable versiref-search database.
-RESERVED_METADATA_KEYS = frozenset({"format", "schema_version", "versification_scheme"})
+# readable versiref-search database, and the versification keys are what
+# decide whether its verse keys can still be read.
+RESERVED_METADATA_KEYS = frozenset(
+    {
+        "format",
+        "schema_version",
+        "versification_scheme",
+        "versification_key_revision",
+        "versiref_version",
+    }
+)
 
 
 def find_unrecognized_abbreviations(
@@ -257,6 +267,8 @@ def index_document(
         db.set_metadata("format", PRODUCT_NAME)
         db.set_metadata("schema_version", SCHEMA_VERSION)
         db.set_metadata("versification_scheme", versification)
+        db.set_metadata("versification_key_revision", str(vers.key_revision))
+        db.set_metadata("versiref_version", importlib.metadata.version("versiref"))
         for key, value in metadata.items():
             if key == "versification":
                 continue  # already stored as versification_scheme

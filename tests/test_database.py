@@ -2,7 +2,9 @@
 
 import pytest
 
+from versiref import Versification
 from versiref.search.database import (
+    KEY_REVISION_BEFORE_3_1,
     PRODUCT_NAME,
     SCHEMA_VERSION,
     Database,
@@ -64,12 +66,14 @@ def test_get_all_metadata(db):
 # --- Schema validation ---
 
 
-def _mark(db, *, fmt=PRODUCT_NAME, version=SCHEMA_VERSION):
-    """Write the product marker and schema version onto a database."""
+def _mark(db, *, fmt=PRODUCT_NAME, version=SCHEMA_VERSION, scheme="eng"):
+    """Write the product marker, schema version, and versification onto a database."""
     if fmt is not None:
         db.set_metadata("format", fmt)
     if version is not None:
         db.set_metadata("schema_version", version)
+    if scheme is not None:
+        db.set_metadata("versification_scheme", scheme)
 
 
 def test_validate_schema_accepts_current(db):
@@ -135,6 +139,65 @@ def test_validate_schema_rejects_older_minor(db, monkeypatch):
     monkeypatch.setattr("versiref.search.database.REQUIRED_SCHEMA_VERSION", "3.1")
     _mark(db, version="3.0")
     with pytest.raises(IncompatibleDatabaseError, match="incompatible"):
+        db.validate_schema()
+
+
+# --- Versification key revision ---
+
+
+def test_validate_schema_accepts_matching_key_revision(db):
+    _mark(db)
+    db.set_metadata(
+        "versification_key_revision", str(Versification.named("eng").key_revision)
+    )
+    db.validate_schema()
+
+
+def test_validate_schema_reads_3_0_as_revision_1(db):
+    # 3.0 databases predate the key revision; their keys are revision 1's.
+    assert KEY_REVISION_BEFORE_3_1 == 1
+    assert Versification.named("eng").key_revision == 1
+    _mark(db, version="3.0")
+    db.validate_schema()
+
+
+def test_validate_schema_rejects_other_key_revision(db):
+    _mark(db)
+    db.set_metadata("versification_key_revision", "0")
+    db.set_metadata("versiref_version", "0.16.0")
+    with pytest.raises(IncompatibleDatabaseError) as excinfo:
+        db.validate_schema()
+    message = str(excinfo.value)
+    assert "versiref 0.16.0" in message
+    assert "eng verse keys (revision 0)" in message
+    assert "re-index" in message
+    assert "uvx --with versiref==0.16.0" in message
+
+
+def test_validate_schema_key_revision_mismatch_without_versiref_version(db):
+    _mark(db)
+    db.set_metadata("versification_key_revision", "0")
+    with pytest.raises(IncompatibleDatabaseError, match="an older versiref") as e:
+        db.validate_schema()
+    assert "uvx" not in str(e.value)
+
+
+def test_validate_schema_unparseable_key_revision(db):
+    _mark(db)
+    db.set_metadata("versification_key_revision", "one")
+    with pytest.raises(IncompatibleDatabaseError, match="unparseable"):
+        db.validate_schema()
+
+
+def test_validate_schema_missing_versification(db):
+    _mark(db, scheme=None)
+    with pytest.raises(IncompatibleDatabaseError, match="versification_scheme"):
+        db.validate_schema()
+
+
+def test_validate_schema_unknown_versification(db):
+    _mark(db, scheme="klingon")
+    with pytest.raises(IncompatibleDatabaseError, match="klingon"):
         db.validate_schema()
 
 
