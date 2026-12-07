@@ -155,7 +155,7 @@ This allows searching for "Isaiah 7:14" to match documents citing "Isaiah 7:7-16
 
 - **versiref** (>=0.16.0): For parsing and manipulating Bible references
 - **click** (>=8.1.0): CLI framework
-- **mistune** (>=3.0.0): Markdown parsing
+- **mistune** (>=3.3.4): Markdown parsing
 - **pyyaml** (>=6.0.3): Metadata, config, and frontmatter
 - **Python** (>=3.11): Minimum version required
 - **SQLite**: Built into Python, used for all indexing

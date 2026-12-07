@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A database the installed version cannot read (an unmarked or outdated one, or one whose verse keys a newer versiref reads differently) is reported as an error, not as an "Unexpected error".
 
+### Security
+
+- Requires mistune 3.3.4, which fixes CVE-2026-97698.
+
 ## 0.12.0 - 2026-11-19
 
 ### Changed

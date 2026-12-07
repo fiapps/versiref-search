@@ -27,7 +27,7 @@ license-files = ["LICEN[CS]E*"]
 dependencies = [
     "versiref>=0.16.0",
     "click>=8.1.0",
-    "mistune>=3.0.0",
+    "mistune>=3.3.4",
     "pyyaml>=6.0.3",
 ]
 
