@@ -123,6 +123,28 @@ def _span_end(
     return values[-1]
 
 
+def _query_parse_error(query: str, error: Exception) -> str:
+    """Describe where a reference query stopped parsing.
+
+    The parser's own message spells out its whole grammar (every book name of
+    the style as a regular expression), which is no help to a reader, so only
+    the position it records is used: what stands there in the query.
+    """
+    loc = getattr(error, "loc", None)
+    if not isinstance(loc, int) or not 0 <= loc <= len(query):
+        return f"Invalid reference query '{query}'"
+    if loc == 0:
+        return (
+            f"Invalid reference query '{query}': it does not begin with a book "
+            "name of the query's reference style"
+        )
+    rest = query[loc:].split()
+    found = f"'{rest[0]}'" if rest else "the end of the query"
+    return (
+        f"Invalid reference query '{query}': cannot read {found} at character {loc + 1}"
+    )
+
+
 def _parse_query_reference(
     ref_style: RefStyle,
     reference_query: str,
@@ -157,7 +179,7 @@ def _parse_query_reference(
     try:
         ref = parser.parse(reference_query, silent=False)
     except Exception as e:
-        raise ValueError(f"Invalid reference query '{reference_query}': {e}") from e
+        raise ValueError(_query_parse_error(reference_query, e)) from e
 
     if ref is None:
         raise ValueError(f"Could not parse reference query '{reference_query}'")

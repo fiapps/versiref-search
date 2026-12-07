@@ -867,3 +867,11 @@ def test_refused_database_is_a_plain_error(tmp_path, args):
     assert "Error:" in result.output
     assert "revision 0" in result.output
     assert "Unexpected error" not in result.output
+
+
+def test_search_invalid_reference_query_is_brief(tmp_path):
+    db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
+    result = CliRunner().invoke(main, ["search", str(db), "-r", "Lc 1:28"])
+    assert result.exit_code == 1
+    assert result.output.startswith("Error: Invalid reference query 'Lc 1:28'")
+    assert len(result.output) < 200

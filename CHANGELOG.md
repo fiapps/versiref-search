@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Fixed
+
+- A reference query that cannot be parsed is reported in one line, saying whether its book name was not recognized or where in the query parsing stopped. The message used to reproduce the parser's whole grammar, a regular expression of every book name in the style, which could run to hundreds of kilobytes.
+
 ## 0.13.0 - 2026-12-06
 
 ### Changed

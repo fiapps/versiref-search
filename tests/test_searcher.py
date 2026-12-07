@@ -1233,3 +1233,23 @@ def _hit_ids(db, ref_style, query):
 )
 def test_nabre_lettered_chapters(nabre_esther_db, ref_style, query, expected):
     assert _hit_ids(nabre_esther_db, ref_style, query) == expected
+
+
+@pytest.mark.parametrize(
+    ("query", "expected"),
+    [
+        ("Lc 1:28", "it does not begin with a book name"),
+        ("1:28", "it does not begin with a book name"),
+        ("Luke 1:28 xyz", "cannot read 'xyz' at character 11"),
+        ("Luke 1:", "cannot read ':' at character 7"),
+    ],
+)
+def test_invalid_reference_query_names_the_failure(
+    indexed_db, ref_style, query, expected
+):
+    with pytest.raises(ValueError, match="Invalid reference query") as excinfo:
+        search_database(indexed_db, ref_style, reference_query=query)
+    message = str(excinfo.value)
+    assert expected in message
+    # The parser's grammar (a regular expression of every book name) is left out.
+    assert len(message) < 200
