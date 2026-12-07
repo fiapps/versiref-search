@@ -2,11 +2,13 @@
 
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 
 from versiref import RefStyle, Versification
 from versiref.search import index_document
 from versiref.search.cli import main
+from versiref.search.database import Database
 
 MINIMAL_MD_A = """\
 # Document A
@@ -843,3 +845,25 @@ def test_show_date_and_search_report_dates(tmp_path):
     )
     assert result.exit_code != 0
     assert "--page cannot be combined with --date" in result.output
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["search", "-s", "paragraph"],
+        ["show", "--start", "1", "--end", "1"],
+        ["toc"],
+        ["info"],
+    ],
+)
+def test_refused_database_is_a_plain_error(tmp_path, args):
+    # A database built under another key revision is an expected refusal
+    # after upgrading versiref, not an unexpected error.
+    db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
+    with Database(db) as conn:
+        conn.set_metadata("versification_key_revision", "0")
+    result = CliRunner().invoke(main, [args[0], str(db), *args[1:]])
+    assert result.exit_code == 1
+    assert "Error:" in result.output
+    assert "revision 0" in result.output
+    assert "Unexpected error" not in result.output

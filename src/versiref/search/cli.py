@@ -13,6 +13,7 @@ import yaml
 from versiref import RefStyle, Sensitivity
 
 from .analyzer import analyze_abbreviations, analyze_documents
+from .database import IncompatibleDatabaseError
 from .indexer import get_index_stats, index_documents
 from .models import (
     AbbreviationAnalysis,
@@ -251,6 +252,9 @@ def index(
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
+    except IncompatibleDatabaseError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
     except Exception as e:
         click.echo(f"Unexpected error: {e}", err=True)
         sys.exit(1)
@@ -473,6 +477,9 @@ def search(
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
+    except IncompatibleDatabaseError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
     except Exception as e:
         click.echo(f"Unexpected error: {e}", err=True)
         sys.exit(1)
@@ -503,6 +510,9 @@ def info(databases: tuple[Path, ...]) -> None:
             if stats["scope_count"]:
                 click.echo(f"  commentary scopes: {stats['scope_count']}")
     except FileNotFoundError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
+    except IncompatibleDatabaseError as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
     except Exception as e:
@@ -741,6 +751,9 @@ def show(
     except ValueError as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
+    except IncompatibleDatabaseError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
     except Exception as e:
         click.echo(f"Unexpected error: {e}", err=True)
         sys.exit(1)
@@ -813,6 +826,9 @@ def toc(
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
     except ValueError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
+    except IncompatibleDatabaseError as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
     except Exception as e:
@@ -937,6 +953,9 @@ def analyze(
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
     except ValueError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
+    except IncompatibleDatabaseError as e:
         click.echo(f"Error: {e}", err=True)
         sys.exit(1)
     except Exception as e:

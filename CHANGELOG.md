@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Requires versiref 0.16.0.
 - New databases carry schema version 3.1 and record the versification's key revision and the versiref release that built them. When a later versiref changes how a versification numbers verses, every command refuses a database built before the change, naming the versiref release that built it, instead of quietly missing or mismatching references. Re-index it, or run that release of versiref instead. Existing 3.0 databases are still read, and need no re-indexing.
 
+### Fixed
+
+- A database the installed version cannot read (an unmarked or outdated one, or one whose verse keys a newer versiref reads differently) is reported as an error, not as an "Unexpected error".
+
 ## 0.12.0 - 2026-11-19
 
 ### Changed
