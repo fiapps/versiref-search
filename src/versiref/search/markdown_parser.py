@@ -4,7 +4,7 @@ import datetime
 import difflib
 import logging
 import re
-from typing import Any
+from typing import Any, cast
 
 import mistune
 import yaml
@@ -271,7 +271,7 @@ def parse_markdown(
 
     # Create mistune markdown parser that returns AST
     markdown = mistune.create_markdown(renderer="ast")
-    tokens: list[dict[str, Any]] = markdown(markdown_text)  # type: ignore[assignment]
+    tokens = cast(list[dict[str, Any]], markdown(markdown_text))
 
     blocks = []
     block_id = 0  # We use 0-based IDs here; database will assign real IDs
