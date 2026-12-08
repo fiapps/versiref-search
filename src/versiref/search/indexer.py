@@ -4,7 +4,7 @@ import importlib.metadata
 import logging
 import os
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
@@ -153,7 +153,7 @@ def _normalize_metadata_value(value: object) -> str:
 def index_document(
     input_path: str | Path,
     output_path: str | Path,
-    metadata: dict[str, object],
+    metadata: Mapping[str, object],
     ref_style: RefStyle,
     *,
     parser_sensitivity: Sensitivity = Sensitivity.VERSE,
@@ -440,7 +440,7 @@ def index_document(
 def index_documents(
     input_paths: Sequence[str | Path],
     output_path: str | Path,
-    metadata: dict[str, object],
+    metadata: Mapping[str, object],
     ref_style: RefStyle,
     *,
     parser_sensitivity: Sensitivity = Sensitivity.VERSE,

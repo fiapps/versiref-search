@@ -46,7 +46,7 @@ def _make_db(tmp_path: Path, name: str, content: str, title: str) -> Path:
     return db_path
 
 
-def test_search_single_database(tmp_path):
+def test_search_single_database(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-r", "Lk 1:28"])
@@ -57,7 +57,7 @@ def test_search_single_database(tmp_path):
     assert "---" not in result.output
 
 
-def test_search_multiple_databases(tmp_path):
+def test_search_multiple_databases(tmp_path: Path) -> None:
     db_a = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     db_b = _make_db(tmp_path, "doc_b", MINIMAL_MD_B, "Document B")
     runner = CliRunner()
@@ -70,7 +70,7 @@ def test_search_multiple_databases(tmp_path):
     assert "--- doc_b ---" in result.output
 
 
-def test_search_multiple_databases_both_have_results(tmp_path):
+def test_search_multiple_databases_both_have_results(tmp_path: Path) -> None:
     db_a = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     db_b = _make_db(tmp_path, "doc_b", MINIMAL_MD_B, "Document B")
     runner = CliRunner()
@@ -82,7 +82,7 @@ def test_search_multiple_databases_both_have_results(tmp_path):
     assert "<mark>" in result.output
 
 
-def test_search_multiple_databases_no_results(tmp_path):
+def test_search_multiple_databases_no_results(tmp_path: Path) -> None:
     db_a = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     db_b = _make_db(tmp_path, "doc_b", MINIMAL_MD_B, "Document B")
     runner = CliRunner()
@@ -91,14 +91,14 @@ def test_search_multiple_databases_no_results(tmp_path):
     assert "No results found in any database." in result.output
 
 
-def test_search_no_query(tmp_path):
+def test_search_no_query(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db)])
     assert result.exit_code != 0
 
 
-def test_search_plain_annotates_heading_block_ids(tmp_path):
+def test_search_plain_annotates_heading_block_ids(tmp_path: Path) -> None:
     # MINIMAL_MD_A block 3 = "## Section A"; the Ps 45:10 paragraph lives under it.
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
@@ -108,7 +108,7 @@ def test_search_plain_annotates_heading_block_ids(tmp_path):
     assert "## Section A {block=3}" in result.output
 
 
-def test_search_xml_wraps_headings_with_block_tags(tmp_path):
+def test_search_xml_wraps_headings_with_block_tags(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-r", "Ps 45:10", "--xml"])
@@ -121,7 +121,7 @@ def test_search_xml_wraps_headings_with_block_tags(tmp_path):
     assert '<block n="4">' in result.output
 
 
-def test_search_start_end_limits_range(tmp_path):
+def test_search_start_end_limits_range(tmp_path: Path) -> None:
     # MINIMAL_MD_A blocks: 1=h1, 2=Lk 1:28 paragraph, 3=h2, 4=Ps 45:10 paragraph
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
@@ -139,7 +139,7 @@ def test_search_start_end_limits_range(tmp_path):
     assert "Lk 1:28" in result.output
 
 
-def test_search_start_greater_than_end_errors(tmp_path):
+def test_search_start_greater_than_end_errors(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(
@@ -152,7 +152,7 @@ def test_search_start_greater_than_end_errors(tmp_path):
 # --- toc command ---
 
 
-def test_toc_default_depth(tmp_path):
+def test_toc_default_depth(tmp_path: Path) -> None:
     # MINIMAL_MD_A: block 1 = "# Document A", block 3 = "## Section A"
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
@@ -162,7 +162,7 @@ def test_toc_default_depth(tmp_path):
     assert "## Section A {block=3}" in result.output
 
 
-def test_toc_depth_one_excludes_h2(tmp_path):
+def test_toc_depth_one_excludes_h2(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["toc", str(db), "--depth", "1"])
@@ -171,7 +171,7 @@ def test_toc_depth_one_excludes_h2(tmp_path):
     assert "Section A" not in result.output
 
 
-def test_toc_range_filter(tmp_path):
+def test_toc_range_filter(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["toc", str(db), "--start", "2"])
@@ -180,7 +180,7 @@ def test_toc_range_filter(tmp_path):
     assert "## Section A {block=3}" in result.output
 
 
-def test_toc_xml(tmp_path):
+def test_toc_xml(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["toc", str(db), "--xml"])
@@ -192,7 +192,7 @@ def test_toc_xml(tmp_path):
     assert "</toc>" in result.output
 
 
-def test_toc_no_headings_in_range(tmp_path):
+def test_toc_no_headings_in_range(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["toc", str(db), "--start", "100"])
@@ -200,7 +200,7 @@ def test_toc_no_headings_in_range(tmp_path):
     assert "No headings found." in result.output
 
 
-def test_toc_start_greater_than_end_errors(tmp_path):
+def test_toc_start_greater_than_end_errors(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["toc", str(db), "--start", "5", "--end", "2"])
@@ -213,7 +213,7 @@ def test_toc_start_greater_than_end_errors(tmp_path):
 # 4 para (Ps 45:10).
 
 
-def test_show_explicit_range(tmp_path):
+def test_show_explicit_range(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--start", "2", "--end", "2"])
@@ -222,7 +222,7 @@ def test_show_explicit_range(tmp_path):
     assert "Lk 1:28" in result.output
 
 
-def test_show_range_requires_start_and_end(tmp_path):
+def test_show_range_requires_start_and_end(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--start", "2"])
@@ -230,7 +230,7 @@ def test_show_range_requires_start_and_end(tmp_path):
     assert "--start and --end are required" in result.output
 
 
-def test_show_section_by_block(tmp_path):
+def test_show_section_by_block(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--start", "4", "--section", "2"])
@@ -241,7 +241,7 @@ def test_show_section_by_block(tmp_path):
     assert "Document A" not in result.output
 
 
-def test_show_section_include_headings(tmp_path):
+def test_show_section_include_headings(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(
@@ -252,7 +252,7 @@ def test_show_section_include_headings(tmp_path):
     assert "## Section A" in result.output
 
 
-def test_show_section_by_heading(tmp_path):
+def test_show_section_by_heading(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(
@@ -263,7 +263,7 @@ def test_show_section_by_heading(tmp_path):
     assert "Ps 45:10" in result.output
 
 
-def test_show_section_too_large(tmp_path):
+def test_show_section_too_large(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(
@@ -274,7 +274,7 @@ def test_show_section_too_large(tmp_path):
     assert "--max-blocks" in result.output
 
 
-def test_show_heading_requires_section(tmp_path):
+def test_show_heading_requires_section(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--heading", "Section A"])
@@ -285,7 +285,7 @@ def test_show_heading_requires_section(tmp_path):
 # --- info command ---
 
 
-def test_info_single_database(tmp_path):
+def test_info_single_database(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["info", str(db)])
@@ -298,7 +298,7 @@ def test_info_single_database(tmp_path):
     assert "---" not in result.output
 
 
-def test_info_multiple_databases(tmp_path):
+def test_info_multiple_databases(tmp_path: Path) -> None:
     db_a = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     db_b = _make_db(tmp_path, "doc_b", MINIMAL_MD_B, "Document B")
     runner = CliRunner()
@@ -313,7 +313,7 @@ def test_info_multiple_databases(tmp_path):
 # --- analyze command ---
 
 
-def test_analyze_lists_every_candidate(tmp_path):
+def test_analyze_lists_every_candidate(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites Lk 1:28 and Mt 5:3.\n", encoding="utf-8")
     runner = CliRunner()
@@ -324,7 +324,7 @@ def test_analyze_lists_every_candidate(tmp_path):
         assert name in result.output
 
 
-def test_analyze_multiple_files_combined(tmp_path):
+def test_analyze_multiple_files_combined(tmp_path: Path) -> None:
     a = tmp_path / "a.md"
     a.write_text("He cites Lk 1:28.\n", encoding="utf-8")
     b = tmp_path / "b.md"
@@ -336,7 +336,7 @@ def test_analyze_multiple_files_combined(tmp_path):
     assert "Reference pool: 2 reference(s)" in result.output
 
 
-def test_analyze_empty_input_exits_nonzero(tmp_path):
+def test_analyze_empty_input_exits_nonzero(tmp_path: Path) -> None:
     md = tmp_path / "empty.md"
     md.write_text("Nothing here.\n", encoding="utf-8")
     runner = CliRunner()
@@ -345,7 +345,7 @@ def test_analyze_empty_input_exits_nonzero(tmp_path):
     assert "Reference pool: 0 reference(s)" in result.output
 
 
-def test_analyze_reports_all_abbreviations_recognized(tmp_path):
+def test_analyze_reports_all_abbreviations_recognized(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites Lk 1:28 and Mt 5:3.\n", encoding="utf-8")
     runner = CliRunner()
@@ -354,7 +354,7 @@ def test_analyze_reports_all_abbreviations_recognized(tmp_path):
     assert "All abbreviations are recognized" in result.output
 
 
-def test_analyze_recommends_set_for_unrecognized_abbreviation(tmp_path):
+def test_analyze_recommends_set_for_unrecognized_abbreviation(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites 1Sa 3:4.\n", encoding="utf-8")
     runner = CliRunner()
@@ -364,7 +364,7 @@ def test_analyze_recommends_set_for_unrecognized_abbreviation(tmp_path):
     assert "en-bibleworks" in result.output
 
 
-def test_analyze_lists_uncovered_abbreviation(tmp_path):
+def test_analyze_lists_uncovered_abbreviation(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites Foobar 1:1.\n", encoding="utf-8")
     runner = CliRunner()
@@ -373,7 +373,7 @@ def test_analyze_lists_uncovered_abbreviation(tmp_path):
     assert "Foobar" in result.output
 
 
-def test_analyze_pool_includes_refs_after_set_enrichment(tmp_path):
+def test_analyze_pool_includes_refs_after_set_enrichment(tmp_path: Path) -> None:
     # "1 Sam 3:4" is unrecognized by en-cmos_short alone, so without the
     # also_recognize step the parser would skip it and the reference pool
     # would be empty. After enrichment with en-sbl_abbreviations, the ref
@@ -386,7 +386,7 @@ def test_analyze_pool_includes_refs_after_set_enrichment(tmp_path):
     assert "Reference pool: 1 reference(s)" in result.output
 
 
-def test_analyze_psalm_fixture_ranks_lxx_first(tmp_path):
+def test_analyze_psalm_fixture_ranks_lxx_first(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text(
         "Compare Ps 9:25 with Ps 151:1, alongside Mt 5:3.\n", encoding="utf-8"
@@ -403,7 +403,7 @@ def test_analyze_psalm_fixture_ranks_lxx_first(tmp_path):
     assert first_row[2:].split()[0] == "lxx"
 
 
-def test_analyze_config_whitelist_suppresses_abbreviation(tmp_path):
+def test_analyze_config_whitelist_suppresses_abbreviation(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites Foobar 1:1 and Lk 1:28.\n", encoding="utf-8")
     config = tmp_path / "config.yaml"
@@ -418,7 +418,7 @@ def test_analyze_config_whitelist_suppresses_abbreviation(tmp_path):
     assert "All abbreviations are recognized" in result.output
 
 
-def test_analyze_config_marks_configured_versification(tmp_path):
+def test_analyze_config_marks_configured_versification(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites Lk 1:28 and Mt 5:3.\n", encoding="utf-8")
     config = tmp_path / "config.yaml"
@@ -432,7 +432,7 @@ def test_analyze_config_marks_configured_versification(tmp_path):
     assert "configured versification (lxx)" in result.output
 
 
-def test_analyze_config_versification_match_is_case_insensitive(tmp_path):
+def test_analyze_config_versification_match_is_case_insensitive(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites Lk 1:28 and Mt 5:3.\n", encoding="utf-8")
     config = tmp_path / "config.yaml"
@@ -446,7 +446,7 @@ def test_analyze_config_versification_match_is_case_insensitive(tmp_path):
     assert "configured versification (vulgata)" in result.output
 
 
-def test_analyze_config_pulls_versification_from_metadata(tmp_path):
+def test_analyze_config_pulls_versification_from_metadata(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites Lk 1:28.\n", encoding="utf-8")
     metadata = tmp_path / "metadata.yaml"
@@ -459,7 +459,7 @@ def test_analyze_config_pulls_versification_from_metadata(tmp_path):
     assert "configured versification (eng)" in result.output
 
 
-def test_analyze_config_unknown_versification_warns(tmp_path):
+def test_analyze_config_unknown_versification_warns(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites Lk 1:28.\n", encoding="utf-8")
     config = tmp_path / "config.yaml"
@@ -470,7 +470,9 @@ def test_analyze_config_unknown_versification_warns(tmp_path):
     assert "'nonesuch' is not a known scheme" in result.output
 
 
-def test_analyze_config_inline_style_recognizes_custom_abbreviation(tmp_path):
+def test_analyze_config_inline_style_recognizes_custom_abbreviation(
+    tmp_path: Path,
+) -> None:
     # "ZZ" is not a normal Bible abbreviation; an inline style mapping it to
     # MAT (Matthew) lets the parser pick up "ZZ 1:1" without warning.
     md = tmp_path / "doc.md"
@@ -486,7 +488,7 @@ def test_analyze_config_inline_style_recognizes_custom_abbreviation(tmp_path):
     assert "All abbreviations are recognized" in result.output
 
 
-def test_analyze_cli_style_overrides_config(tmp_path):
+def test_analyze_cli_style_overrides_config(tmp_path: Path) -> None:
     md = tmp_path / "doc.md"
     md.write_text("He cites 1 Sam 3:4.\n", encoding="utf-8")
     config = tmp_path / "config.yaml"
@@ -556,7 +558,7 @@ def _make_commentary_db(tmp_path: Path) -> Path:
     return db_path
 
 
-def test_index_config_commentary_headings(tmp_path):
+def test_index_config_commentary_headings(tmp_path: Path) -> None:
     md = tmp_path / "commentary.md"
     md.write_text(COMMENTARY_MD, encoding="utf-8")
     metadata = tmp_path / "metadata.yaml"
@@ -574,7 +576,7 @@ def test_index_config_commentary_headings(tmp_path):
     assert "Commentary scopes: 2" in result.output
 
 
-def test_search_page_shown_in_results(tmp_path):
+def test_search_page_shown_in_results(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "paged", PAGED_MD, "Paged")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-r", "Ps 45:10"])
@@ -582,7 +584,7 @@ def test_search_page_shown_in_results(tmp_path):
     assert "page 53]" in result.output
 
 
-def test_search_page_in_xml_output(tmp_path):
+def test_search_page_in_xml_output(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "paged", PAGED_MD, "Paged")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-r", "Ps 45:10", "--xml"])
@@ -590,7 +592,7 @@ def test_search_page_in_xml_output(tmp_path):
     assert 'page="53"' in result.output
 
 
-def test_search_commentary_flag(tmp_path):
+def test_search_commentary_flag(tmp_path: Path) -> None:
     db = _make_commentary_db(tmp_path)
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-r", "Jn 8:7", "--commentary"])
@@ -599,7 +601,7 @@ def test_search_commentary_flag(tmp_path):
     assert "[Blocks" in result.output
 
 
-def test_search_commentary_requires_reference(tmp_path):
+def test_search_commentary_requires_reference(tmp_path: Path) -> None:
     db = _make_commentary_db(tmp_path)
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-s", "stone", "--commentary"])
@@ -607,7 +609,7 @@ def test_search_commentary_requires_reference(tmp_path):
     assert "requires --reference" in result.output
 
 
-def test_search_commentary_rejects_string(tmp_path):
+def test_search_commentary_rejects_string(tmp_path: Path) -> None:
     db = _make_commentary_db(tmp_path)
     runner = CliRunner()
     result = runner.invoke(
@@ -617,7 +619,7 @@ def test_search_commentary_rejects_string(tmp_path):
     assert "cannot be combined with --string" in result.output
 
 
-def test_show_page(tmp_path):
+def test_show_page(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "paged", PAGED_MD, "Paged")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--page", "53"])
@@ -626,7 +628,7 @@ def test_show_page(tmp_path):
     assert "before any page marker" not in result.output
 
 
-def test_show_page_not_found(tmp_path):
+def test_show_page_not_found(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "paged", PAGED_MD, "Paged")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--page", "99"])
@@ -634,7 +636,7 @@ def test_show_page_not_found(tmp_path):
     assert "No page milestone '99'" in result.output
 
 
-def test_show_page_rejects_other_modes(tmp_path):
+def test_show_page_rejects_other_modes(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "paged", PAGED_MD, "Paged")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--page", "53", "--end", "1"])
@@ -642,7 +644,7 @@ def test_show_page_rejects_other_modes(tmp_path):
     assert "cannot be combined" in result.output
 
 
-def test_search_marg_shown_in_results(tmp_path):
+def test_search_marg_shown_in_results(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "marg", MARG_MD, "Marg")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-r", "Ps 45:10"])
@@ -650,7 +652,7 @@ def test_search_marg_shown_in_results(tmp_path):
     assert "marg 667]" in result.output
 
 
-def test_search_marg_in_xml_output(tmp_path):
+def test_search_marg_in_xml_output(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "marg", MARG_MD, "Marg")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-r", "Ps 45:10", "--xml"])
@@ -658,7 +660,7 @@ def test_search_marg_in_xml_output(tmp_path):
     assert 'marg="667"' in result.output
 
 
-def test_show_marg(tmp_path):
+def test_show_marg(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "marg", MARG_MD, "Marg")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--marg", "667"])
@@ -667,7 +669,7 @@ def test_show_marg(tmp_path):
     assert "before any marg marker" not in result.output
 
 
-def test_show_marg_sub_ordinal_value(tmp_path):
+def test_show_marg_sub_ordinal_value(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "marg", MARG_MD, "Marg")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--marg", "667a"])
@@ -675,7 +677,7 @@ def test_show_marg_sub_ordinal_value(tmp_path):
     assert "Inserted excerpt" in result.output
 
 
-def test_show_marg_not_found(tmp_path):
+def test_show_marg_not_found(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "marg", MARG_MD, "Marg")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--marg", "999"])
@@ -683,7 +685,7 @@ def test_show_marg_not_found(tmp_path):
     assert "No marg value milestone '999'" in result.output
 
 
-def test_show_marg_rejects_other_modes(tmp_path):
+def test_show_marg_rejects_other_modes(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "marg", MARG_MD, "Marg")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--marg", "667", "--end", "1"])
@@ -691,7 +693,7 @@ def test_show_marg_rejects_other_modes(tmp_path):
     assert "cannot be combined" in result.output
 
 
-def test_show_marg_rejects_page(tmp_path):
+def test_show_marg_rejects_page(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "marg", MARG_MD, "Marg")
     runner = CliRunner()
     result = runner.invoke(main, ["show", str(db), "--marg", "667", "--page", "53"])
@@ -699,7 +701,7 @@ def test_show_marg_rejects_page(tmp_path):
     assert "cannot be combined with --marg" in result.output
 
 
-def test_info_shows_milestone_and_scope_counts(tmp_path):
+def test_info_shows_milestone_and_scope_counts(tmp_path: Path) -> None:
     db = _make_commentary_db(tmp_path)
     runner = CliRunner()
     result = runner.invoke(main, ["info", str(db)])
@@ -707,7 +709,7 @@ def test_info_shows_milestone_and_scope_counts(tmp_path):
     assert "commentary scopes: 2" in result.output
 
 
-def test_info_omits_zero_counts(tmp_path):
+def test_info_omits_zero_counts(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     runner = CliRunner()
     result = runner.invoke(main, ["info", str(db)])
@@ -716,7 +718,7 @@ def test_info_omits_zero_counts(tmp_path):
     assert "commentary scopes" not in result.output
 
 
-def test_search_phrase_matches_punctuated_text(tmp_path):
+def test_search_phrase_matches_punctuated_text(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_p", "She is the God-bearer.\n", "Document P")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-p", "God-bearer"])
@@ -724,7 +726,7 @@ def test_search_phrase_matches_punctuated_text(tmp_path):
     assert "1 result" in result.output
 
 
-def test_search_invalid_string_expression_suggests_phrase(tmp_path):
+def test_search_invalid_string_expression_suggests_phrase(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_p", "She is the God-bearer.\n", "Document P")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-s", "God-bearer"])
@@ -733,7 +735,7 @@ def test_search_invalid_string_expression_suggests_phrase(tmp_path):
     assert "Unexpected error" not in result.output
 
 
-def test_search_string_and_phrase_cannot_be_combined(tmp_path):
+def test_search_string_and_phrase_cannot_be_combined(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_p", "She is the God-bearer.\n", "Document P")
     runner = CliRunner()
     result = runner.invoke(main, ["search", str(db), "-s", "God", "-p", "bearer"])
@@ -775,7 +777,7 @@ def _make_two_document_db(tmp_path: Path) -> Path:
     return db
 
 
-def test_search_result_does_not_inherit_from_earlier_document(tmp_path):
+def test_search_result_does_not_inherit_from_earlier_document(tmp_path: Path) -> None:
     db = _make_two_document_db(tmp_path)
     result = CliRunner().invoke(main, ["search", str(db), "-r", "Rom 3:23"])
     assert result.exit_code == 0
@@ -784,7 +786,7 @@ def test_search_result_does_not_inherit_from_earlier_document(tmp_path):
     assert "page" not in result.output
 
 
-def test_show_page_recorded_twice_lists_candidates(tmp_path):
+def test_show_page_recorded_twice_lists_candidates(tmp_path: Path) -> None:
     db = _make_two_document_db(tmp_path)
     result = CliRunner().invoke(main, ["show", str(db), "--page", "5"])
     assert result.exit_code != 0
@@ -793,7 +795,7 @@ def test_show_page_recorded_twice_lists_candidates(tmp_path):
     assert "block 5 (b.md)" in result.output
 
 
-def test_show_page_with_start_picks_a_candidate(tmp_path):
+def test_show_page_with_start_picks_a_candidate(tmp_path: Path) -> None:
     db = _make_two_document_db(tmp_path)
     result = CliRunner().invoke(main, ["show", str(db), "--page", "5", "--start", "5"])
     assert result.exit_code == 0
@@ -801,7 +803,7 @@ def test_show_page_with_start_picks_a_candidate(tmp_path):
     assert "Doc A" not in result.output
 
 
-def test_show_page_stops_at_document_end(tmp_path):
+def test_show_page_stops_at_document_end(tmp_path: Path) -> None:
     db = _make_two_document_db(tmp_path)
     result = CliRunner().invoke(main, ["show", str(db), "--page", "6"])
     assert result.exit_code == 0
@@ -809,7 +811,7 @@ def test_show_page_stops_at_document_end(tmp_path):
     assert "Doc B" not in result.output
 
 
-def test_info_lists_milestones_by_type(tmp_path):
+def test_info_lists_milestones_by_type(tmp_path: Path) -> None:
     content = (
         "<!-- page: 1 -->\n<!-- marg: 7 -->\nOne.\n\n"
         "<!-- page: 2 -->\nTwo.\n\n<!-- page: end -->\nNote.\n"
@@ -821,7 +823,7 @@ def test_info_lists_milestones_by_type(tmp_path):
     assert "marg milestones: 1" in result.output
 
 
-def test_info_names_the_only_milestone_type(tmp_path):
+def test_info_names_the_only_milestone_type(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "paged", PAGED_MD, "Paged")
     result = CliRunner().invoke(main, ["info", str(db)])
     assert "page milestones:" in result.output
@@ -831,7 +833,7 @@ def test_info_names_the_only_milestone_type(tmp_path):
 # --- Date milestones ---
 
 
-def test_show_date_and_search_report_dates(tmp_path):
+def test_show_date_and_search_report_dates(tmp_path: Path) -> None:
     content = "---\ndate: 1896-09-20\ntitle: Fidentem\n---\n\nCites Lk 1:28.\n"
     db = _make_db(tmp_path, "dated", content, "Dated")
     runner = CliRunner()
@@ -856,7 +858,7 @@ def test_show_date_and_search_report_dates(tmp_path):
         ["info"],
     ],
 )
-def test_refused_database_is_a_plain_error(tmp_path, args):
+def test_refused_database_is_a_plain_error(tmp_path: Path, args: list[str]) -> None:
     # A database built under another key revision is an expected refusal
     # after upgrading versiref, not an unexpected error.
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
@@ -869,7 +871,7 @@ def test_refused_database_is_a_plain_error(tmp_path, args):
     assert "Unexpected error" not in result.output
 
 
-def test_search_invalid_reference_query_is_brief(tmp_path):
+def test_search_invalid_reference_query_is_brief(tmp_path: Path) -> None:
     db = _make_db(tmp_path, "doc_a", MINIMAL_MD_A, "Document A")
     result = CliRunner().invoke(main, ["search", str(db), "-r", "Lc 1:28"])
     assert result.exit_code == 1

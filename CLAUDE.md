@@ -30,7 +30,7 @@ uv run python
 ### Type Checking and Linting
 ```bash
 # Run mypy for type checking (strict mode)
-uv run mypy src/
+uv run mypy src tests
 
 # Lint and format
 uv run ruff check

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
+### Changed
+
+- `index_document()` and `index_documents()` accept any `Mapping[str, object]` as `metadata`, not only a `dict[str, object]`. A type checker no longer rejects a `dict[str, str]` such as `{"title": "T", "versification": "eng"}`, because `dict` is invariant in its value type.
+
 ### Fixed
 
 - A reference query that cannot be parsed is reported in one line, saying whether its book name was not recognized or where in the query parsing stopped. The message used to reproduce the parser's whole grammar, a regular expression of every book name in the style, which could run to hundreds of kilobytes.

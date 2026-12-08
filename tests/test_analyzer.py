@@ -20,7 +20,7 @@ def _by_name(scores: list[VersificationScore]) -> dict[str, VersificationScore]:
     return {s.name: s for s in scores}
 
 
-def test_returns_one_score_per_candidate(tmp_path, ref_style):
+def test_returns_one_score_per_candidate(tmp_path: Path, ref_style: RefStyle) -> None:
     md = _write(tmp_path, "doc.md", "He cites Lk 1:28 and Mt 5:3.\n")
     scores = analyze_documents([md], ref_style)
     expected = set(Versification.available_names())
@@ -28,7 +28,9 @@ def test_returns_one_score_per_candidate(tmp_path, ref_style):
     assert len(scores) == len(expected)
 
 
-def test_total_is_consistent_across_candidates(tmp_path, ref_style):
+def test_total_is_consistent_across_candidates(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     md = _write(
         tmp_path, "doc.md", "He cites Lk 1:28 and Mt 5:3 and Ps 23:1 and Jn 3:16.\n"
     )
@@ -38,7 +40,9 @@ def test_total_is_consistent_across_candidates(tmp_path, ref_style):
     assert totals.pop() == 4
 
 
-def test_english_refs_score_100_percent_for_eng(tmp_path, ref_style):
+def test_english_refs_score_100_percent_for_eng(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     md = _write(
         tmp_path, "doc.md", "He cites Lk 1:28 and Mt 5:3 and Ps 23:1 and Jn 3:16.\n"
     )
@@ -47,7 +51,9 @@ def test_english_refs_score_100_percent_for_eng(tmp_path, ref_style):
     assert by["eng"].valid == by["eng"].total == 4
 
 
-def test_psalm_numbering_distinguishes_lxx_from_eng(tmp_path, ref_style):
+def test_psalm_numbering_distinguishes_lxx_from_eng(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     # Ps 9:25 exists in lxx/vulgata (Ps 9 has 39 verses there) but not in
     # eng (20) or cei (21) or org (21). Ps 151:1 exists only in lxx.
     # Mt 5:3 keeps the pool size > 0 even for versifications that reject both.
@@ -64,7 +70,7 @@ def test_psalm_numbering_distinguishes_lxx_from_eng(tmp_path, ref_style):
     assert by["eng"].valid == 1
 
 
-def test_multi_file_pools_references(tmp_path, ref_style):
+def test_multi_file_pools_references(tmp_path: Path, ref_style: RefStyle) -> None:
     a = _write(tmp_path, "a.md", "He cites Lk 1:28.\n")
     b = _write(tmp_path, "b.md", "He cites Mt 5:3 and Jn 3:16.\n")
     by = _by_name(analyze_documents([a, b], ref_style))
@@ -72,14 +78,16 @@ def test_multi_file_pools_references(tmp_path, ref_style):
     assert by["eng"].valid == 3
 
 
-def test_empty_input_returns_zero_totals(tmp_path, ref_style):
+def test_empty_input_returns_zero_totals(tmp_path: Path, ref_style: RefStyle) -> None:
     md = _write(tmp_path, "empty.md", "Nothing here.\n")
     scores = analyze_documents([md], ref_style)
     assert all(s.total == 0 for s in scores)
     assert all(s.score == 0.0 for s in scores)
 
 
-def test_ranking_orders_by_score_descending(tmp_path, ref_style):
+def test_ranking_orders_by_score_descending(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     md = _write(
         tmp_path,
         "doc.md",
@@ -92,14 +100,14 @@ def test_ranking_orders_by_score_descending(tmp_path, ref_style):
     assert scores[0].name == "lxx"
 
 
-def test_versification_score_dataclass_score_property():
+def test_versification_score_dataclass_score_property() -> None:
     s = VersificationScore(name="eng", valid=3, total=4)
     assert s.score == 0.75
     s_zero = VersificationScore(name="eng", valid=0, total=0)
     assert s_zero.score == 0.0
 
 
-def test_repeated_citations_count_once(tmp_path, ref_style):
+def test_repeated_citations_count_once(tmp_path: Path, ref_style: RefStyle) -> None:
     # Three citations of the same reference — with one spelled out — fold
     # into a single pool entry because each is canonicalized via ref_style
     # before deduplication. Total is 1 across every candidate.
@@ -111,7 +119,7 @@ def test_repeated_citations_count_once(tmp_path, ref_style):
 # --- analyze_abbreviations ---
 
 
-def test_abbreviations_all_recognized(tmp_path, ref_style):
+def test_abbreviations_all_recognized(tmp_path: Path, ref_style: RefStyle) -> None:
     md = _write(tmp_path, "doc.md", "He cites Lk 1:28 and Mt 5:3.\n")
     result = analyze_abbreviations([md], ref_style)
     assert result.unrecognized == {}
@@ -119,7 +127,9 @@ def test_abbreviations_all_recognized(tmp_path, ref_style):
     assert result.remaining == {}
 
 
-def test_abbreviations_truly_unrecognized_lands_in_remaining(tmp_path, ref_style):
+def test_abbreviations_truly_unrecognized_lands_in_remaining(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     md = _write(tmp_path, "doc.md", "He cites Foobar 1:1.\n")
     result = analyze_abbreviations([md], ref_style)
     assert "Foobar" in result.unrecognized
@@ -127,7 +137,9 @@ def test_abbreviations_truly_unrecognized_lands_in_remaining(tmp_path, ref_style
     assert result.needed_sets == []
 
 
-def test_abbreviations_unique_set_is_recommended(tmp_path, ref_style):
+def test_abbreviations_unique_set_is_recommended(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     # "Isaias" is the Douay-Rheims name for Isaiah, present in
     # en-douay-rheims_names but not in en-cmos_short.recognized_names.
     md = _write(tmp_path, "doc.md", "He cites Isaias 7:14.\n")
@@ -137,7 +149,9 @@ def test_abbreviations_unique_set_is_recommended(tmp_path, ref_style):
     assert result.remaining == {}
 
 
-def test_abbreviations_greedy_picks_higher_coverage_first(tmp_path, ref_style):
+def test_abbreviations_greedy_picks_higher_coverage_first(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     # Both names ("Isaias" and "Jeremias") live only in en-douay-rheims_names
     # among en-* sets — so a single set covers both. Verify the greedy step
     # picks one set rather than two.
@@ -147,7 +161,9 @@ def test_abbreviations_greedy_picks_higher_coverage_first(tmp_path, ref_style):
     assert result.needed_sets == ["en-douay-rheims_names"]
 
 
-def test_abbreviations_language_prefix_scopes_candidates(tmp_path, ref_style):
+def test_abbreviations_language_prefix_scopes_candidates(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     # "1 Samuele" is an Italian name, present in it-cei_nomi but not in any
     # en-* set. Style identifier "en-cmos_short" yields glob "en-*", so the
     # Italian name should fall through to `remaining`.
@@ -158,7 +174,7 @@ def test_abbreviations_language_prefix_scopes_candidates(tmp_path, ref_style):
     assert result.needed_sets == []
 
 
-def test_abbreviations_no_language_prefix_uses_all_sets(tmp_path):
+def test_abbreviations_no_language_prefix_uses_all_sets(tmp_path: Path) -> None:
     # A style built from a dict has identifier=None, so the prefix regex
     # doesn't match and the analyzer falls back to glob "*". An it-*
     # abbrev *can* then be covered.
@@ -170,7 +186,7 @@ def test_abbreviations_no_language_prefix_uses_all_sets(tmp_path):
     assert result.needed_sets == ["it-cei_nomi"]
 
 
-def test_abbreviations_pool_across_files(tmp_path, ref_style):
+def test_abbreviations_pool_across_files(tmp_path: Path, ref_style: RefStyle) -> None:
     # "1Sa" is a BibleWorks abbreviation; "1 Machabees" is a Douay-Rheims
     # name — each lives in a different en-* set, so both are needed.
     a = _write(tmp_path, "a.md", "He cites 1Sa 3:4.\n")
@@ -184,7 +200,9 @@ def test_abbreviations_pool_across_files(tmp_path, ref_style):
     assert result.remaining == {}
 
 
-def test_abbreviations_whitelist_suppresses_names(tmp_path, ref_style):
+def test_abbreviations_whitelist_suppresses_names(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     # PL is a non-Bible abbreviation that would otherwise land in
     # `remaining` since no en-* standard-name set covers it. The whitelist
     # should drop it before greedy coverage so it appears nowhere in the
@@ -197,19 +215,23 @@ def test_abbreviations_whitelist_suppresses_names(tmp_path, ref_style):
     assert result.needed_sets == ["en-bibleworks"]
 
 
-def test_abbreviations_dotted_abbreviation_is_captured(tmp_path, ref_style):
+def test_abbreviations_dotted_abbreviation_is_captured(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     md = _write(tmp_path, "doc.md", "He cites Foobar. 1:1.\n")
     result = analyze_abbreviations([md], ref_style)
     assert "Foobar." in result.unrecognized
 
 
-def test_abbreviations_number_with_dot_is_not_a_book(tmp_path, ref_style):
+def test_abbreviations_number_with_dot_is_not_a_book(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     md = _write(tmp_path, "doc.md", "See page 138. 1:2 is discussed.\n")
     result = analyze_abbreviations([md], ref_style)
     assert result.unrecognized == {}
 
 
-def test_abbreviations_roman_chapters(tmp_path):
+def test_abbreviations_roman_chapters(tmp_path: Path) -> None:
     style = RefStyle.named("la-vetus")
     md = _write(tmp_path, "doc.md", "Citat Eccli. XXIV, 14 et Foobar XLIV, 3.\n")
     result = analyze_abbreviations([md], style)
@@ -217,7 +239,7 @@ def test_abbreviations_roman_chapters(tmp_path):
     assert "Foobar" in result.unrecognized
 
 
-def test_abbreviations_roman_chapters_reject_malformed_numerals(tmp_path):
+def test_abbreviations_roman_chapters_reject_malformed_numerals(tmp_path: Path) -> None:
     style = RefStyle.named("la-vetus")
     # "VL" and "IXI" use only Roman-numeral letters but in an order that
     # doesn't form a valid numeral.
@@ -226,21 +248,21 @@ def test_abbreviations_roman_chapters_reject_malformed_numerals(tmp_path):
     assert result.unrecognized == {}
 
 
-def test_abbreviations_roman_chapters_accept_additive_forms(tmp_path):
+def test_abbreviations_roman_chapters_accept_additive_forms(tmp_path: Path) -> None:
     style = RefStyle.named("la-vetus")
     md = _write(tmp_path, "doc.md", "Vide Foobar XIIII, 3.\n")
     result = analyze_abbreviations([md], style)
     assert "Foobar" in result.unrecognized
 
 
-def test_abbreviations_roman_style_ignores_arabic_chapters(tmp_path):
+def test_abbreviations_roman_style_ignores_arabic_chapters(tmp_path: Path) -> None:
     style = RefStyle.named("la-vetus")
     md = _write(tmp_path, "doc.md", "Vide Foobar 12, 3.\n")
     result = analyze_abbreviations([md], style)
     assert result.unrecognized == {}
 
 
-def test_abbreviations_roman_lower_chapters(tmp_path):
+def test_abbreviations_roman_lower_chapters(tmp_path: Path) -> None:
     style = RefStyle.from_dict(
         {"base": "la-vetus", "chapter_number_style": "roman-lower"}
     )
@@ -250,7 +272,9 @@ def test_abbreviations_roman_lower_chapters(tmp_path):
     assert "Bazqux" not in result.unrecognized
 
 
-def test_abbreviations_whitelist_does_not_affect_unrelated(tmp_path, ref_style):
+def test_abbreviations_whitelist_does_not_affect_unrelated(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     md = _write(tmp_path, "doc.md", "He cites 1Sa 3:4.\n")
     # Whitelisting something not in the input is a no-op.
     result = analyze_abbreviations([md], ref_style, abbreviation_whitelist=["PL"])
@@ -258,7 +282,7 @@ def test_abbreviations_whitelist_does_not_affect_unrelated(tmp_path, ref_style):
     assert result.needed_sets == ["en-bibleworks"]
 
 
-def test_book_recognized_only_through_also_recognize(tmp_path):
+def test_book_recognized_only_through_also_recognize(tmp_path: Path) -> None:
     """A book the style can recognize but not format must not break scoring."""
     style = RefStyle.from_dict(
         {

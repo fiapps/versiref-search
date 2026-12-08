@@ -3,6 +3,7 @@
 import importlib.metadata
 import logging
 from pathlib import Path
+from typing import NoReturn
 
 import pytest
 
@@ -15,11 +16,12 @@ from versiref.search import (
     index_documents,
 )
 from versiref.search.database import SCHEMA_VERSION, Database
+from versiref.search.models import RawMilestone
 
 SAMPLE_MD = Path(__file__).parent / "data" / "irenaeus-ah-3.21.md"
 
 
-def test_missing_input_raises(tmp_path, ref_style):
+def test_missing_input_raises(tmp_path: Path, ref_style: RefStyle) -> None:
     with pytest.raises(FileNotFoundError):
         index_document(
             input_path=tmp_path / "nonexistent.md",
@@ -29,7 +31,9 @@ def test_missing_input_raises(tmp_path, ref_style):
         )
 
 
-def test_invalid_versification_raises(tmp_path, minimal_md, ref_style):
+def test_invalid_versification_raises(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     with pytest.raises(ValueError, match="versification"):
         index_document(
             input_path=minimal_md,
@@ -39,7 +43,9 @@ def test_invalid_versification_raises(tmp_path, minimal_md, ref_style):
         )
 
 
-def test_creates_database_file(tmp_path, minimal_md, ref_style):
+def test_creates_database_file(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     assert not db_path.exists()
     index_document(
@@ -51,7 +57,9 @@ def test_creates_database_file(tmp_path, minimal_md, ref_style):
     assert db_path.exists()
 
 
-def test_reindex_replaces_by_default(tmp_path, minimal_md, ref_style):
+def test_reindex_replaces_by_default(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     meta = {"title": "Test", "versification": "eng"}
     index_document(minimal_md, db_path, meta, ref_style)
@@ -63,7 +71,9 @@ def test_reindex_replaces_by_default(tmp_path, minimal_md, ref_style):
     assert second["reference_count"] == first["reference_count"]
 
 
-def test_append_accumulates(tmp_path, minimal_md, ref_style):
+def test_append_accumulates(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     meta = {"title": "Test", "versification": "eng"}
     index_document(minimal_md, db_path, meta, ref_style)
@@ -74,7 +84,9 @@ def test_append_accumulates(tmp_path, minimal_md, ref_style):
     assert second["reference_count"] == 2 * first["reference_count"]
 
 
-def test_failed_reindex_leaves_existing_db_intact(tmp_path, minimal_md, ref_style):
+def test_failed_reindex_leaves_existing_db_intact(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     meta = {"title": "Test", "versification": "eng"}
     index_document(minimal_md, db_path, meta, ref_style)
@@ -88,19 +100,19 @@ def test_failed_reindex_leaves_existing_db_intact(tmp_path, minimal_md, ref_styl
     assert after["block_count"] == before["block_count"]
 
 
-def test_block_count(indexed_db):
+def test_block_count(indexed_db: Path) -> None:
     stats = get_index_stats(indexed_db)
     # minimal_md: h1, paragraph(Lk 1:28), h2, paragraph(Ps 45:10), paragraph = 5
     assert stats["block_count"] == 5
 
 
-def test_reference_count(indexed_db):
+def test_reference_count(indexed_db: Path) -> None:
     stats = get_index_stats(indexed_db)
     # minimal_md has Lk 1:28 and Ps 45:10 — one entry each
     assert stats["reference_count"] == 2
 
 
-def test_metadata_stored(indexed_db):
+def test_metadata_stored(indexed_db: Path) -> None:
     meta = get_index_stats(indexed_db)["metadata"]
     assert meta["title"] == "Test Document"
     assert meta["versification_scheme"] == "eng"
@@ -114,7 +126,7 @@ def test_metadata_stored(indexed_db):
     assert meta["versiref_version"] == importlib.metadata.version("versiref")
 
 
-def test_stats_rejects_unmarked_db(tmp_path):
+def test_stats_rejects_unmarked_db(tmp_path: Path) -> None:
     path = tmp_path / "unmarked.db"
     with Database(path) as db:
         db.create_schema()
@@ -123,7 +135,9 @@ def test_stats_rejects_unmarked_db(tmp_path):
         get_index_stats(path)
 
 
-def test_author_omitted_when_not_provided(tmp_path, minimal_md, ref_style):
+def test_author_omitted_when_not_provided(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     index_document(
         input_path=minimal_md,
@@ -135,12 +149,14 @@ def test_author_omitted_when_not_provided(tmp_path, minimal_md, ref_style):
     assert "author" not in meta
 
 
-def test_get_index_stats_missing_db(tmp_path):
+def test_get_index_stats_missing_db(tmp_path: Path) -> None:
     with pytest.raises(FileNotFoundError):
         get_index_stats(tmp_path / "nonexistent.db")
 
 
-def test_list_metadata_joined(tmp_path, minimal_md, ref_style):
+def test_list_metadata_joined(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     index_document(
         input_path=minimal_md,
@@ -156,7 +172,9 @@ def test_list_metadata_joined(tmp_path, minimal_md, ref_style):
     assert meta["author"] == "Alice and Bob"
 
 
-def test_extra_metadata_stored(tmp_path, minimal_md, ref_style):
+def test_extra_metadata_stored(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     index_document(
         input_path=minimal_md,
@@ -174,7 +192,9 @@ def test_extra_metadata_stored(tmp_path, minimal_md, ref_style):
     assert meta["date"] == "2006"
 
 
-def test_missing_required_metadata_raises(tmp_path, minimal_md, ref_style):
+def test_missing_required_metadata_raises(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     with pytest.raises(ValueError, match="title"):
         index_document(
             input_path=minimal_md,
@@ -184,7 +204,9 @@ def test_missing_required_metadata_raises(tmp_path, minimal_md, ref_style):
         )
 
 
-def test_sample_file_block_and_reference_counts(tmp_path, ref_style):
+def test_sample_file_block_and_reference_counts(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     """Integration test: index the actual sample file and verify known counts."""
     db_path = tmp_path / "irenaeus.db"
     index_document(
@@ -202,28 +224,36 @@ def test_sample_file_block_and_reference_counts(tmp_path, ref_style):
 
 
 class TestFindUnrecognizedAbbreviations:
-    def test_unrecognized_abbreviation_warns(self, ref_style, caplog):
+    def test_unrecognized_abbreviation_warns(
+        self, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         text = "See PL 39:243 for details."
         with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
             result = find_unrecognized_abbreviations(text, ref_style)
         assert "PL" in result
         assert 'Unrecognized abbreviation "PL"' in caplog.text
 
-    def test_whitelist_suppresses_warning(self, ref_style, caplog):
+    def test_whitelist_suppresses_warning(
+        self, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         text = "See PL 39:243 for details."
         with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
             result = find_unrecognized_abbreviations(text, ref_style, whitelist=["PL"])
         assert result == {}
         assert "PL" not in caplog.text
 
-    def test_recognized_abbreviation_no_warning(self, ref_style, caplog):
+    def test_recognized_abbreviation_no_warning(
+        self, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         text = "See Gn 1:1 for the beginning."
         with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
             result = find_unrecognized_abbreviations(text, ref_style)
         assert result == {}
         assert caplog.text == ""
 
-    def test_numbered_book_abbreviation(self, ref_style, caplog):
+    def test_numbered_book_abbreviation(
+        self, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         """An unrecognized numbered book like '1 Foo' should report '1 Foo', not 'Foo'."""
         text = "See 1 Foo 3:4 for details."
         with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
@@ -231,18 +261,20 @@ class TestFindUnrecognizedAbbreviations:
         assert "1 Foo" in result
         assert "Foo" not in result
 
-    def test_recognized_numbered_book_no_warning(self, ref_style, caplog):
+    def test_recognized_numbered_book_no_warning(
+        self, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         """A recognized numbered book like '1 Sm' should not warn."""
         text = "See 1 Sm 1:1 for details."
         with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
             result = find_unrecognized_abbreviations(text, ref_style)
         assert result == {}
 
-    def test_dotted_abbreviation_is_checked(self, ref_style):
+    def test_dotted_abbreviation_is_checked(self, ref_style: RefStyle) -> None:
         result = find_unrecognized_abbreviations("See Foo. 3:4.", ref_style)
         assert "Foo." in result
 
-    def test_roman_chapter_style_is_checked(self):
+    def test_roman_chapter_style_is_checked(self) -> None:
         style = RefStyle.from_dict(
             {
                 "names": "la-vetus_abbreviationes",
@@ -253,12 +285,14 @@ class TestFindUnrecognizedAbbreviations:
         result = find_unrecognized_abbreviations("Vide Foo. III, 2.", style)
         assert "Foo." in result
 
-    def test_whitelist_covers_dotted_and_numbered_forms(self, ref_style):
+    def test_whitelist_covers_dotted_and_numbered_forms(
+        self, ref_style: RefStyle
+    ) -> None:
         text = "See PL. 39:243, 1 PL 2:3, and PG 4:5."
         result = find_unrecognized_abbreviations(text, ref_style, whitelist=["PL"])
         assert list(result) == ["PG"]
 
-    def test_non_default_separator(self, caplog):
+    def test_non_default_separator(self, caplog: pytest.LogCaptureFixture) -> None:
         """With a '.' separator, 'PL 39.243' should be detected."""
         dot_style = RefStyle(
             names=standard_names("en-cmos_short"), chapter_verse_separator="."
@@ -268,14 +302,18 @@ class TestFindUnrecognizedAbbreviations:
             result = find_unrecognized_abbreviations(text, dot_style)
         assert "PL" in result
 
-    def test_digit_only_abbreviation_not_reported(self, ref_style, caplog):
+    def test_digit_only_abbreviation_not_reported(
+        self, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         """A pattern like '1 39:243' where the book part is purely digits should not be reported."""
         text = "Column 1 39:243 is not a Bible reference."
         with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
             result = find_unrecognized_abbreviations(text, ref_style)
         assert result == {}
 
-    def test_whitelist_entry_suppresses_numbered_variant(self, ref_style, caplog):
+    def test_whitelist_entry_suppresses_numbered_variant(
+        self, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         """Whitelisting 'PL' should also suppress '1 PL', '3 PL', etc."""
         text = "1 PL 39:243\n\n3 PL 12:5 for details."
         with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
@@ -291,12 +329,12 @@ class TestCrossVersificationMapping:
     """
 
     @staticmethod
-    def _vulg_style():
+    def _vulg_style() -> RefStyle:
         style = RefStyle.named("en-cmos_short")
         style.also_recognize_versifications({"Vulg.": "vulgata"})
         return style
 
-    def test_foreign_reference_stored_under_mapped_key(self, tmp_path):
+    def test_foreign_reference_stored_under_mapped_key(self, tmp_path: Path) -> None:
         """A Vulgate reference is stored under its mapped eng key.
 
         'Ps 50:3 Vulg.' in an eng database must be stored under the eng key
@@ -312,13 +350,14 @@ class TestCrossVersificationMapping:
             ref_style=self._vulg_style(),
         )
         with Database(db_path) as db:
+            assert db.conn is not None
             rows = db.conn.execute(
                 "SELECT verse_start, verse_end FROM reference_index"
             ).fetchall()
         keys = [(r["verse_start"], r["verse_end"]) for r in rows]
         assert keys == [(1905100100, 1905100100)]
 
-    def test_native_reference_still_stored_natively(self, tmp_path):
+    def test_native_reference_still_stored_natively(self, tmp_path: Path) -> None:
         """A reference without a foreign identifier keeps the db versification's keys."""
         md = tmp_path / "test.md"
         md.write_text("See Jn 3:16 here.", encoding="utf-8")
@@ -330,6 +369,7 @@ class TestCrossVersificationMapping:
             ref_style=self._vulg_style(),
         )
         with Database(db_path) as db:
+            assert db.conn is not None
             rows = db.conn.execute(
                 "SELECT verse_start, verse_end FROM reference_index"
             ).fetchall()
@@ -338,7 +378,9 @@ class TestCrossVersificationMapping:
 
 
 class TestIndexDocumentAbbreviationCheck:
-    def test_check_abbreviations_false_suppresses(self, tmp_path, ref_style, caplog):
+    def test_check_abbreviations_false_suppresses(
+        self, tmp_path: Path, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         md = tmp_path / "test.md"
         md.write_text("See PL 39:243 for details.", encoding="utf-8")
         db_path = tmp_path / "out.db"
@@ -352,7 +394,9 @@ class TestIndexDocumentAbbreviationCheck:
             )
         assert "PL" not in caplog.text
 
-    def test_check_abbreviations_default_warns(self, tmp_path, ref_style, caplog):
+    def test_check_abbreviations_default_warns(
+        self, tmp_path: Path, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+    ) -> None:
         md = tmp_path / "test.md"
         md.write_text("See PL 39:243 for details.", encoding="utf-8")
         db_path = tmp_path / "out.db"
@@ -402,7 +446,7 @@ Comment on the light of the world.
 
 
 @pytest.fixture
-def paged_db(tmp_path, ref_style):
+def paged_db(tmp_path: Path, ref_style: RefStyle) -> Path:
     md = tmp_path / "paged.md"
     md.write_text(PAGED_MD, encoding="utf-8")
     db_path = tmp_path / "paged.db"
@@ -416,7 +460,7 @@ def paged_db(tmp_path, ref_style):
 
 
 @pytest.fixture
-def commentary_db(tmp_path, ref_style):
+def commentary_db(tmp_path: Path, ref_style: RefStyle) -> Path:
     md = tmp_path / "commentary.md"
     md.write_text(COMMENTARY_MD, encoding="utf-8")
     db_path = tmp_path / "commentary.db"
@@ -430,7 +474,7 @@ def commentary_db(tmp_path, ref_style):
     return db_path
 
 
-def test_page_milestones_indexed(paged_db):
+def test_page_milestones_indexed(paged_db: Path) -> None:
     stats = get_index_stats(paged_db)
     assert stats["milestone_count"] == 2
     with Database(paged_db) as db:
@@ -440,9 +484,11 @@ def test_page_milestones_indexed(paged_db):
         assert db.get_milestone_range("page", "12") == (2, 3)
 
 
-def test_page_markers_stripped_from_content(paged_db):
+def test_page_markers_stripped_from_content(paged_db: Path) -> None:
     with Database(paged_db) as db:
-        _, text, _ = db.get_content_by_id(2)
+        row = db.get_content_by_id(2)
+        assert row is not None
+        _, text, _ = row
         assert "<!--" not in text
         assert "page" not in text.lower() or "page twelve" in text
 
@@ -459,7 +505,7 @@ Inserted excerpt citing Ps 45:10.
 
 
 @pytest.fixture
-def marg_db(tmp_path, ref_style):
+def marg_db(tmp_path: Path, ref_style: RefStyle) -> Path:
     md = tmp_path / "marg.md"
     md.write_text(MARG_MD, encoding="utf-8")
     db_path = tmp_path / "marg.db"
@@ -472,7 +518,7 @@ def marg_db(tmp_path, ref_style):
     return db_path
 
 
-def test_marg_milestones_indexed(marg_db):
+def test_marg_milestones_indexed(marg_db: Path) -> None:
     stats = get_index_stats(marg_db)
     assert stats["milestone_count"] == 2
     with Database(marg_db) as db:
@@ -482,14 +528,16 @@ def test_marg_milestones_indexed(marg_db):
         assert db.get_milestone_range("marg", "667") == (2, 3)
 
 
-def test_marg_markers_stripped_from_content(marg_db):
+def test_marg_markers_stripped_from_content(marg_db: Path) -> None:
     with Database(marg_db) as db:
-        _, text, _ = db.get_content_by_id(2)
+        row = db.get_content_by_id(2)
+        assert row is not None
+        _, text, _ = row
         assert "<!--" not in text
         assert "marg" not in text.lower()
 
 
-def test_heading_scopes_derived(commentary_db):
+def test_heading_scopes_derived(commentary_db: Path) -> None:
     stats = get_index_stats(commentary_db)
     assert stats["scope_count"] == 4
     with Database(commentary_db) as db:
@@ -504,7 +552,7 @@ def test_heading_scopes_derived(commentary_db):
         assert (9, 10, 4300801200, 4300801200) in scopes  # sibling section to end
 
 
-def test_heading_scopes_off_by_default(tmp_path, ref_style):
+def test_heading_scopes_off_by_default(tmp_path: Path, ref_style: RefStyle) -> None:
     md = tmp_path / "commentary.md"
     md.write_text(COMMENTARY_MD, encoding="utf-8")
     db_path = tmp_path / "plain.db"
@@ -532,7 +580,7 @@ Unrelated closing paragraph.
 """
 
 
-def test_explicit_scope_markers(tmp_path, ref_style):
+def test_explicit_scope_markers(tmp_path: Path, ref_style: RefStyle) -> None:
     md = tmp_path / "appendix.md"
     md.write_text(EXPLICIT_SCOPE_MD, encoding="utf-8")
     db_path = tmp_path / "appendix.db"
@@ -550,7 +598,9 @@ def test_explicit_scope_markers(tmp_path, ref_style):
         assert scopes == [(2, 3, 4300705300, 4300801100)]
 
 
-def test_explicit_scope_open_at_document_end(tmp_path, ref_style):
+def test_explicit_scope_open_at_document_end(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     md = tmp_path / "openend.md"
     md.write_text(
         "First paragraph.\n\n<!-- scope: Jn 8:7 -->\n\nCommentary paragraph.\n",
@@ -568,7 +618,9 @@ def test_explicit_scope_open_at_document_end(tmp_path, ref_style):
         assert scopes == [(2, 2)]
 
 
-def test_invalid_scope_reference_warns_and_skips(tmp_path, ref_style, caplog):
+def test_invalid_scope_reference_warns_and_skips(
+    tmp_path: Path, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+) -> None:
     md = tmp_path / "bad.md"
     md.write_text(
         "<!-- scope: Not A Ref 99 -->\n\nA paragraph with Lk 1:28.\n", encoding="utf-8"
@@ -604,20 +656,22 @@ Second paragraph citing Ps 45:10.
 
 
 @pytest.fixture
-def frontmatter_md(tmp_path):
+def frontmatter_md(tmp_path: Path) -> Path:
     path = tmp_path / "frontmatter.md"
     path.write_text(FRONTMATTER_MD, encoding="utf-8")
     return path
 
 
-def _blocks(db_path):
+def _blocks(db_path: Path) -> list[tuple[str, int | None]]:
     """Return (block_text, heading_level) for every block in document order."""
     with Database(db_path) as db:
         count = db.count_content_blocks()
         return [(text, level) for _, text, level in db.get_content_range(1, count)]
 
 
-def test_frontmatter_not_indexed_as_content(tmp_path, frontmatter_md, ref_style):
+def test_frontmatter_not_indexed_as_content(
+    tmp_path: Path, frontmatter_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     index_document(
         input_path=frontmatter_md,
@@ -630,7 +684,9 @@ def test_frontmatter_not_indexed_as_content(tmp_path, frontmatter_md, ref_style)
     assert not any("description:" in text for text in texts)
 
 
-def test_frontmatter_title_indexed_as_heading(tmp_path, frontmatter_md, ref_style):
+def test_frontmatter_title_indexed_as_heading(
+    tmp_path: Path, frontmatter_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     index_document(
         input_path=frontmatter_md,
@@ -641,7 +697,9 @@ def test_frontmatter_title_indexed_as_heading(tmp_path, frontmatter_md, ref_styl
     assert _blocks(db_path)[0] == ("# Diuturni Temporis", 1)
 
 
-def test_frontmatter_title_level_none(tmp_path, frontmatter_md, ref_style):
+def test_frontmatter_title_level_none(
+    tmp_path: Path, frontmatter_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "out.db"
     index_document(
         input_path=frontmatter_md,
@@ -655,7 +713,9 @@ def test_frontmatter_title_level_none(tmp_path, frontmatter_md, ref_style):
     assert first_text.startswith("Opening paragraph")
 
 
-def test_frontmatter_references_still_indexed(tmp_path, frontmatter_md, ref_style):
+def test_frontmatter_references_still_indexed(
+    tmp_path: Path, frontmatter_md: Path, ref_style: RefStyle
+) -> None:
     """Stripping frontmatter must not disturb the reference count."""
     db_path = tmp_path / "out.db"
     index_document(
@@ -667,7 +727,9 @@ def test_frontmatter_references_still_indexed(tmp_path, frontmatter_md, ref_styl
     assert get_index_stats(db_path)["reference_count"] == 2
 
 
-def test_frontmatter_excluded_from_abbreviation_check(tmp_path, ref_style, caplog):
+def test_frontmatter_excluded_from_abbreviation_check(
+    tmp_path: Path, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+) -> None:
     """A URL or date in frontmatter must not be read as a citation."""
     path = tmp_path / "doc.md"
     path.write_text(
@@ -685,7 +747,9 @@ def test_frontmatter_excluded_from_abbreviation_check(tmp_path, ref_style, caplo
     assert "Unrecognized abbreviation" not in caplog.text
 
 
-def test_malformed_frontmatter_warns_once(tmp_path, ref_style, caplog):
+def test_malformed_frontmatter_warns_once(
+    tmp_path: Path, ref_style: RefStyle, caplog: pytest.LogCaptureFixture
+) -> None:
     """The document is split once, not once per pass over it."""
     path = tmp_path / "doc.md"
     path.write_text(
@@ -737,7 +801,9 @@ FRONTMATTER_VARIANT = (
 RESOLVED_VARIANT = "<!-- date: 1954-10-11 -->\n\n# Ad Caeli Reginam\n\n" + MARKED_BODY
 
 
-def _index_contents(tmp_path, name, text, ref_style):
+def _index_contents(
+    tmp_path: Path, name: str, text: str, ref_style: RefStyle
+) -> tuple[list[tuple[int, str, int | None]], dict[int, list[RawMilestone]]]:
     """Index Markdown text and return its blocks and milestones."""
     source = tmp_path / f"{name}.md"
     source.write_text(text, encoding="utf-8")
@@ -755,7 +821,9 @@ def _index_contents(tmp_path, name, text, ref_style):
     return blocks, milestones
 
 
-def test_frontmatter_strip_leaves_milestones_undisturbed(tmp_path, ref_style):
+def test_frontmatter_strip_leaves_milestones_undisturbed(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     """Stripping frontmatter must not shift milestone offsets.
 
     Compares the same document twice: once with frontmatter for indexing to
@@ -773,7 +841,9 @@ def test_frontmatter_strip_leaves_milestones_undisturbed(tmp_path, ref_style):
     assert with_fm_milestones == resolved_milestones
 
 
-def test_milestone_in_block_after_stripped_frontmatter(tmp_path, ref_style):
+def test_milestone_in_block_after_stripped_frontmatter(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     """The marker is stripped from the text, its offset recorded in it."""
     blocks, milestones = _index_contents(
         tmp_path, "frontmatter", FRONTMATTER_VARIANT, ref_style
@@ -788,7 +858,12 @@ def test_milestone_in_block_after_stripped_frontmatter(tmp_path, ref_style):
     assert text[marker.offset :].startswith("ARCHBISHOPS")
 
 
-def test_reserved_metadata_keys_are_not_stored(tmp_path, minimal_md, ref_style, caplog):
+def test_reserved_metadata_keys_are_not_stored(
+    tmp_path: Path,
+    minimal_md: Path,
+    ref_style: RefStyle,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """A document's metadata cannot overwrite the keys that identify the index."""
     db_path = tmp_path / "reserved.db"
     with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
@@ -819,10 +894,14 @@ def test_reserved_metadata_keys_are_not_stored(tmp_path, minimal_md, ref_style, 
 
 
 def _block_count(db_path: Path) -> int:
-    return get_index_stats(db_path)["block_count"]
+    count = get_index_stats(db_path)["block_count"]
+    assert isinstance(count, int)
+    return count
 
 
-def test_failed_rebuild_keeps_the_existing_database(tmp_path, minimal_md, ref_style):
+def test_failed_rebuild_keeps_the_existing_database(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "kept.db"
     metadata = {"title": "T", "versification": "eng"}
     index_document(minimal_md, db_path, metadata, ref_style)
@@ -837,8 +916,8 @@ def test_failed_rebuild_keeps_the_existing_database(tmp_path, minimal_md, ref_st
 
 
 def test_failed_multi_file_rebuild_leaves_no_partial_database(
-    tmp_path, minimal_md, ref_style
-):
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "multi.db"
     metadata = {"title": "T", "versification": "eng"}
     with pytest.raises(FileNotFoundError):
@@ -849,7 +928,9 @@ def test_failed_multi_file_rebuild_leaves_no_partial_database(
     assert [p.name for p in tmp_path.iterdir() if p.suffix == ".tmp"] == []
 
 
-def test_index_documents_reports_each_document(tmp_path, minimal_md, ref_style):
+def test_index_documents_reports_each_document(
+    tmp_path: Path, minimal_md: Path, ref_style: RefStyle
+) -> None:
     db_path = tmp_path / "two.db"
     seen: list[Path] = []
     index_documents(
@@ -867,13 +948,18 @@ def test_index_documents_reports_each_document(tmp_path, minimal_md, ref_style):
     assert _block_count(db_path) == 2 * _block_count(single)
 
 
-def test_failed_append_rolls_back(tmp_path, minimal_md, ref_style, monkeypatch):
+def test_failed_append_rolls_back(
+    tmp_path: Path,
+    minimal_md: Path,
+    ref_style: RefStyle,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     db_path = tmp_path / "appended.db"
     metadata = {"title": "T", "versification": "eng"}
     index_document(minimal_md, db_path, metadata, ref_style)
     before = _block_count(db_path)
 
-    def fail(*args, **kwargs):
+    def fail(*args: object, **kwargs: object) -> NoReturn:
         raise RuntimeError("boom")
 
     monkeypatch.setattr(Database, "insert_reference", fail)
@@ -893,7 +979,9 @@ def _date_milestones(db_path: Path) -> list[tuple[int, str]]:
     return [(block, m.value) for block, ms in found.items() for m in ms]
 
 
-def _index_text(tmp_path, ref_style, text: str, name: str = "dated") -> Path:
+def _index_text(
+    tmp_path: Path, ref_style: RefStyle, text: str, name: str = "dated"
+) -> Path:
     source = tmp_path / f"{name}.md"
     source.write_text(text, encoding="utf-8")
     db_path = tmp_path / f"{name}.db"
@@ -901,7 +989,9 @@ def _index_text(tmp_path, ref_style, text: str, name: str = "dated") -> Path:
     return db_path
 
 
-def test_frontmatter_date_dates_the_document_from_its_first_block(tmp_path, ref_style):
+def test_frontmatter_date_dates_the_document_from_its_first_block(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     db_path = _index_text(
         tmp_path, ref_style, "---\ndate: 1896-09-20\ntitle: Fidentem\n---\n\nText.\n"
     )
@@ -909,12 +999,16 @@ def test_frontmatter_date_dates_the_document_from_its_first_block(tmp_path, ref_
     assert get_index_stats(db_path)["milestone_counts"] == {"date": 1}
 
 
-def test_frontmatter_date_without_title_heading(tmp_path, ref_style):
+def test_frontmatter_date_without_title_heading(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     db_path = _index_text(tmp_path, ref_style, "---\ndate: 1896-09\n---\n\nText.\n")
     assert _date_milestones(db_path) == [(1, "1896-09")]
 
 
-def test_opening_date_marker_overrides_frontmatter(tmp_path, ref_style):
+def test_opening_date_marker_overrides_frontmatter(
+    tmp_path: Path, ref_style: RefStyle
+) -> None:
     db_path = _index_text(
         tmp_path,
         ref_style,
@@ -923,7 +1017,7 @@ def test_opening_date_marker_overrides_frontmatter(tmp_path, ref_style):
     assert _date_milestones(db_path) == [(1, "1900-01-01")]
 
 
-def test_date_markers_within_a_document(tmp_path, ref_style):
+def test_date_markers_within_a_document(tmp_path: Path, ref_style: RefStyle) -> None:
     db_path = _index_text(
         tmp_path,
         ref_style,
@@ -934,7 +1028,9 @@ def test_date_markers_within_a_document(tmp_path, ref_style):
 
 
 @pytest.mark.parametrize("value", ["January 28, 1987", "6 December 1995", "1987-1-28"])
-def test_non_iso_date_is_kept_and_reported(tmp_path, ref_style, caplog, value):
+def test_non_iso_date_is_kept_and_reported(
+    tmp_path: Path, ref_style: RefStyle, caplog: pytest.LogCaptureFixture, value: str
+) -> None:
     with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
         db_path = _index_text(
             tmp_path, ref_style, f'---\ndate: "{value}"\n---\n\nText.\n'
@@ -944,7 +1040,9 @@ def test_non_iso_date_is_kept_and_reported(tmp_path, ref_style, caplog, value):
 
 
 @pytest.mark.parametrize("value", ["1896", "1896-09", "1896-09-20"])
-def test_iso_date_of_any_precision_draws_no_warning(tmp_path, ref_style, caplog, value):
+def test_iso_date_of_any_precision_draws_no_warning(
+    tmp_path: Path, ref_style: RefStyle, caplog: pytest.LogCaptureFixture, value: str
+) -> None:
     with caplog.at_level(logging.WARNING, logger="versiref.search.indexer"):
         _index_text(tmp_path, ref_style, f"<!-- date: {value} -->\n\nText.\n")
     assert "ISO 8601" not in caplog.text

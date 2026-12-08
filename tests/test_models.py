@@ -9,17 +9,17 @@ from versiref.search.models import (
 )
 
 
-def test_block_info_defaults_to_no_heading():
+def test_block_info_defaults_to_no_heading() -> None:
     block = BlockInfo(id=1, text="Some text")
     assert block.heading_level is None
 
 
-def test_block_info_heading():
+def test_block_info_heading() -> None:
     block = BlockInfo(id=2, text="# Title", heading_level=1)
     assert block.heading_level == 1
 
 
-def test_format_basic():
+def test_format_basic() -> None:
     result = SearchResult(
         block_id=5,
         block_text="Some text with a reference.",
@@ -30,7 +30,7 @@ def test_format_basic():
     assert "Some text with a reference." in output
 
 
-def test_format_shows_heading_context():
+def test_format_shows_heading_context() -> None:
     result = SearchResult(
         block_id=5,
         block_text="Content.",
@@ -46,7 +46,7 @@ def test_format_shows_heading_context():
     assert "Content." in output
 
 
-def test_format_suppresses_headings():
+def test_format_suppresses_headings() -> None:
     result = SearchResult(
         block_id=5,
         block_text="Content.",
@@ -60,7 +60,7 @@ def test_format_suppresses_headings():
     assert "Content." in output
 
 
-def test_format_xml_wraps_headings_with_block_tags():
+def test_format_xml_wraps_headings_with_block_tags() -> None:
     result = SearchResult(
         block_id=5,
         block_text="Content.",
@@ -76,7 +76,7 @@ def test_format_xml_wraps_headings_with_block_tags():
     assert '<block n="5">\nContent.\n</block>' in output
 
 
-def test_format_xml_suppresses_headings():
+def test_format_xml_suppresses_headings() -> None:
     result = SearchResult(
         block_id=5,
         block_text="Content.",
@@ -93,7 +93,7 @@ def test_format_xml_suppresses_headings():
 # --- Milestone markers and ranges ---
 
 
-def test_insert_milestone_markers_mid_block():
+def test_insert_milestone_markers_mid_block() -> None:
     text = "Ending one page and starting another."
     milestones = [RawMilestone(type="page", value="507", offset=21)]
     assert insert_milestone_markers(text, milestones) == (
@@ -101,7 +101,7 @@ def test_insert_milestone_markers_mid_block():
     )
 
 
-def test_insert_milestone_markers_at_word_boundary_keeps_spacing():
+def test_insert_milestone_markers_at_word_boundary_keeps_spacing() -> None:
     text = "No sin found in you."
     milestones = [RawMilestone(type="page", value="507", offset=7)]
     assert insert_milestone_markers(text, milestones) == (
@@ -109,7 +109,7 @@ def test_insert_milestone_markers_at_word_boundary_keeps_spacing():
     )
 
 
-def test_insert_milestone_markers_at_block_start():
+def test_insert_milestone_markers_at_block_start() -> None:
     text = "A new page opens here."
     milestones = [RawMilestone(type="page", value="507", offset=0)]
     assert insert_milestone_markers(text, milestones) == (
@@ -117,7 +117,7 @@ def test_insert_milestone_markers_at_block_start():
     )
 
 
-def test_insert_milestone_markers_several_in_order():
+def test_insert_milestone_markers_several_in_order() -> None:
     text = "One two three"
     milestones = [
         RawMilestone(type="page", value="9", offset=4),
@@ -128,7 +128,7 @@ def test_insert_milestone_markers_several_in_order():
     )
 
 
-def test_insert_milestone_markers_skips_highlight_tags():
+def test_insert_milestone_markers_skips_highlight_tags() -> None:
     # Offsets are relative to the unhighlighted text: 7 falls before "found".
     text = "No sin <mark>found in you</mark>."
     milestones = [RawMilestone(type="page", value="507", offset=7)]
@@ -137,7 +137,7 @@ def test_insert_milestone_markers_skips_highlight_tags():
     )
 
 
-def test_insert_milestone_markers_inside_highlight_span():
+def test_insert_milestone_markers_inside_highlight_span() -> None:
     text = "No <mark>sin found</mark> in you."
     milestones = [RawMilestone(type="page", value="507", offset=7)]
     assert insert_milestone_markers(text, milestones) == (
@@ -145,11 +145,11 @@ def test_insert_milestone_markers_inside_highlight_span():
     )
 
 
-def test_insert_milestone_markers_no_milestones():
+def test_insert_milestone_markers_no_milestones() -> None:
     assert insert_milestone_markers("Unchanged.", []) == "Unchanged."
 
 
-def test_format_shows_page_range_when_page_changes_mid_block():
+def test_format_shows_page_range_when_page_changes_mid_block() -> None:
     result = SearchResult(
         block_id=5,
         block_text="Content.",
@@ -161,7 +161,7 @@ def test_format_shows_page_range_when_page_changes_mid_block():
     assert 'page="1:506" page_end="1:507"' in result.format_xml()
 
 
-def test_format_shows_single_page_when_it_does_not_change():
+def test_format_shows_single_page_when_it_does_not_change() -> None:
     result = SearchResult(
         block_id=5, block_text="Content.", heading_context={}, page="204"
     )
@@ -169,7 +169,7 @@ def test_format_shows_single_page_when_it_does_not_change():
     assert "page_end" not in result.format_xml()
 
 
-def test_format_shows_marg_range():
+def test_format_shows_marg_range() -> None:
     result = SearchResult(
         block_id=5,
         block_text="Content.",
@@ -181,7 +181,7 @@ def test_format_shows_marg_range():
     assert 'marg="667" marg_end="668"' in result.format_xml()
 
 
-def test_scope_result_formats_page_range():
+def test_scope_result_formats_page_range() -> None:
     result = ScopeResult(
         block_start=10,
         block_end=20,

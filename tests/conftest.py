@@ -23,13 +23,13 @@ Third paragraph with no references.
 
 
 @pytest.fixture(scope="session")
-def ref_style():
+def ref_style() -> RefStyle:
     """Return the standard reference style used across tests."""
     return RefStyle.named("en-cmos_short")
 
 
 @pytest.fixture
-def minimal_md(tmp_path):
+def minimal_md(tmp_path: Path) -> Path:
     """Create a small Markdown file with two Bible references in separate paragraphs."""
     path = tmp_path / "test.md"
     path.write_text(MINIMAL_MD_CONTENT, encoding="utf-8")
@@ -37,7 +37,7 @@ def minimal_md(tmp_path):
 
 
 @pytest.fixture
-def indexed_db(tmp_path, minimal_md, ref_style):
+def indexed_db(tmp_path: Path, minimal_md: Path, ref_style: RefStyle) -> Path:
     """SQLite database indexed from minimal_md."""
     db_path = tmp_path / "test.db"
     index_document(
